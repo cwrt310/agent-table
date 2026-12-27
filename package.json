@@ -1,0 +1,16 @@
+{
+  "name": "agent-table",
+  "version": "0.1.0",
+  "private": true,
+  "description": "议桌 · Local meeting workspace for people and AI agents",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node local.mjs",
+    "backup": "node backup-store.mjs",
+    "build": "node build.mjs"
+  }
+}

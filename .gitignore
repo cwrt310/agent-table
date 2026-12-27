@@ -1,0 +1,14 @@
+.local/
+.openai/
+dist/
+node_modules/
+.env
+.env.*
+models.json
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.log
+*.tar.gz
+.DS_Store
