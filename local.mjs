@@ -7,12 +7,16 @@ import {resolve} from 'node:path';
 import {fetchRoom} from './api.mjs';
 import {fetchGuest} from './guest-access.mjs';
 import {fetchModels} from './model-participants.mjs';
+import {openArena} from './arena.mjs';
 
 const root=fileURLToPath(new URL('.',import.meta.url));
 const dataRoot=process.env.AGENT_TABLE_DATA||resolve(root,'.local');
 if(dataRoot!==':memory:')await mkdir(dataRoot,{recursive:true});
 const env={MODEL_ENV:process.env};
+let arena;
 const assets=new Map([
+ ['/arena',['arena.html','text/html']],['/arena.js',['arena.js','text/javascript']],
+ ['/arena.css',['arena.css','text/css']],['/arena-landscape.svg',['arena-landscape.svg','image/svg+xml']],
  ['/team.js',['team.js','text/javascript']],['/',['index.html','text/html']],['/ui.js',['ui.js','text/javascript']],
  ['/collaboration.js',['collaboration.js','text/javascript']],['/style.css',['style.css','text/css']],
  ['/guest',['guest.html','text/html']],['/guest.html',['guest.html','text/html']],['/guest.js',['guest.js','text/javascript']]
@@ -28,7 +32,7 @@ const publicBase=process.env.AGENT_TABLE_GUEST_PUBLIC_URL ? new URL(process.env.
 if(publicBase&&(publicBase.protocol!=='https:'||publicBase.username||publicBase.password||publicBase.pathname!=='/'||publicBase.search||publicBase.hash))throw Error('AGENT_TABLE_GUEST_PUBLIC_URL 需要独立的 HTTPS 来源');
 let listener,guestBase,changing=false;
 function capabilities(origin){
- return {guestBaseUrl:guestBase||origin,guestLan:!!guestBase,models:true,invitations:true,interfaces:interfaces()};
+ return {guestBaseUrl:guestBase||origin,guestLan:!!guestBase,models:true,invitations:true,arena:true,interfaces:interfaces()};
 }
 async function startSharing(address){
  if(listener)throw Error('来宾入口已经开启');
@@ -54,19 +58,28 @@ async function manageSharing(request){
  }catch(e){return error(e.code==='EADDRINUSE'?'来宾端口已占用，可通过 AGENT_TABLE_GUEST_PORT 指定其他端口':e.message,400)}
  finally{changing=false}
 }
-async function models(request){
- if(process.env.AGENT_TABLE_MODELS!==undefined||dataRoot===':memory:')return fetchModels(request,env);
+async function modelSettings(){
+ if(process.env.AGENT_TABLE_MODELS!==undefined||dataRoot===':memory:')return env.MODEL_ENV;
  let config;
  try{config=await readFile(resolve(dataRoot,'models.json'),'utf8')}
- catch(e){if(e.code==='ENOENT')return fetchModels(request,env);return error('无法读取会议数据目录中的 models.json',503)}
+ catch(e){if(e.code==='ENOENT')return env.MODEL_ENV;throw Error('无法读取会议数据目录中的 models.json')}
  const settings=Object.create(process.env);
  settings.AGENT_TABLE_MODELS=config.replace(/^\uFEFF/,'');
+ return settings;
+}
+async function models(request){
+ let settings;
+ try{settings=await modelSettings()}catch(e){return error(e.message,503)}
  return fetchModels(request,{...env,MODEL_ENV:settings});
 }
 async function route(request,guestOnly){
  const path=new URL(request.url).pathname;
  if(path==='/api/guest/session')return fetchGuest(request,env);
  if(!guestOnly){
+  if(path==='/api/arena'){
+   arena??=openArena(dataRoot===':memory:'?dataRoot:resolve(dataRoot,'arena.db'),modelSettings);
+   return arena(request);
+  }
   if(path==='/api/storage')return request.method==='GET'?Response.json(env.STORE.metrics()):error('仅支持读取',405);
   if(path==='/api/collaboration')return manageSharing(request);
   if(path==='/api/guest/invites')return fetchGuest(request,env,{management:true});

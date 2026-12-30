@@ -1370,7 +1370,9 @@ async function sync(force=false){const seq=++pointer,readMode=mode==='read';acti
 }
 fetch('/api/collaboration',{cache:'no-store'}).then(async response=>{
  if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))return;
- const settings=await response.json();if(!settings.invitations&&!settings.models)return;
+ const settings=await response.json();
+ if(settings.arena)document.getElementById('arena-link')?.removeAttribute('hidden');
+ if(!settings.invitations&&!settings.models)return;
  const {initCollaboration}=await import('/collaboration.js');
  collaboration=initCollaboration(settings,{room:()=>mode==='room'&&activeHash===location.hash?room():null,actor:()=>by,sync:()=>sync(true)});
  if(mode==='room'&&room()&&!modal.open)refreshWorkspace(true);

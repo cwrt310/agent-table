@@ -226,3 +226,7 @@
 #purpose-guide,.side p,.hero h1,.hero p,.reader-meta,.library-title,.consultation-pick{overflow-wrap:anywhere}
 #fields>p:first-child{overflow-wrap:anywhere}
 @media(max-width:460px){#reviewer-picker>div{grid-template-columns:minmax(0,1fr)}}
+.bar #arena-link:not([hidden]){display:inline-flex;align-items:center;color:#855025;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.bar #arena-link:hover{border-bottom-color:currentColor}
+@media(max-width:830px){.bar nav{gap:14px}.bar #arena-link{font-size:15px}}
+@media(max-width:420px){.bar nav:has(#arena-link:not([hidden])){gap:8px;justify-content:space-between}.bar nav:has(#arena-link:not([hidden])) button,.bar #arena-link{font-size:14px}}

@@ -11,6 +11,8 @@
   "scripts": {
     "start": "node local.mjs",
     "backup": "node backup-store.mjs",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test": "node --test check-arena-engine.mjs check-arena.mjs",
+    "test:arena-browser": "node --test check-arena-browser.cjs"
   }
 }

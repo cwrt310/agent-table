@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173e38">
+<title>雾隐局 · 议桌</title>
+<link rel="stylesheet" href="/arena.css">
+<script type="module" src="/arena.js"></script>
+</head>
+<body>
+<header><div class="head">
+  <a class="home" href="/#read"><span aria-hidden="true">←</span> 议桌</a>
+  <a href="/arena" class="game-home">推理游戏</a>
+  <button type="button" data-action="rules" class="plain">玩法说明 <span aria-hidden="true">?</span></button>
+</div></header>
+<main id="desk"><p>正在打开对局记录…</p></main>
+<p id="notice" role="status" hidden></p>
+<dialog id="popup" aria-labelledby="modal-title">
+  <div class="dlg-title"><h2 id="modal-title"></h2><button type="button" aria-label="关闭" data-action="close">×</button></div>
+  <div id="content"></div>
+</dialog>
+<template id="rules">
+  <div class="rules">
+    <p>六人围坐，两名潜影混在其中。身份随机发放。白天可以说谎，听别人发言时，记住谁支持谁、谁说查过谁。</p>
+    <dl>
+      <dt>潜影 × 2</dt><dd>互认同伴。从第二夜起，存活潜影轮流代表阵营选择一人袭击。只要潜影占存活人数至少一半就赢。</dd>
+      <dt>观星者 × 1</dt><dd>每夜可查一名此前没查过的其他存活玩家。天亮后只有你知道结果。</dd>
+      <dt>守卫 × 1</dt><dd>从第二夜起每晚保护一人，可自守，不能连续守同一人。守中则无人出局。</dd>
+      <dt>行客 × 2</dt><dd>根据发言和票型找出潜影。观星者、守卫和行客同属好人阵营，淘汰所有潜影即胜。</dd>
+    </dl>
+    <h3>夜隐，昼议，密投</h3>
+    <p>首夜只有观星者查验。天亮公布出局者及其身份，存活者依次发言。全员密投，不可投自己。收齐后公开每票去向，最高票出局。并列只对最高票者加投一次，再平则无人出局。第五日投票后仍未决为和局。</p>
+    <p>出局后可继续旁观。终局揭晓全员身份和每夜行动。游戏存档独立于会议，刷新后可用原浏览器继续。自动推进依赖房主页面保持打开。</p>
+    <h3>谁在玩</h3>
+    <p>默认对手是本机规则程序，能根据验人、公开发言和投票选择行动。可在「安排席位」里换成已配置的接口模型，或给其他本机助手一人一个席位。程序不会自行唤醒聊天。</p>
+  </div>
+</template>
+</body>
+</html>

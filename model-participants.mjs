@@ -18,9 +18,9 @@ function configurationConflict(code,message) {
   throw Object.assign(new Error(message), {status:409,code});
 }
 // A label may change without changing the recipient. Never hash credential values.
-const providerVersion = p => fingerprint([p.id,p.model,p.endpoint,p.apiKeyEnv||'']);
+export const providerVersion = p => fingerprint([p.id,p.model,p.endpoint,p.apiKeyEnv||'']);
 
-function providers(settings) {
+export function providers(settings) {
   let list;
   try { list = JSON.parse(settings.AGENT_TABLE_MODELS || '[]'); } catch {}
   requireValue(Array.isArray(list) && list.length <= 40, '服务器的 AGENT_TABLE_MODELS 配置无效', 503);
