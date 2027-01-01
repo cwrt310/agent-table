@@ -31,8 +31,17 @@ function connect(invitation) {
       });
       if (!operation && response.status === 304 && cached && tag) return cached;
       body = await response.json();
-    } catch {
-      throw Error(operation ? retry : '未收到有效回执，请检查来宾入口是否可达并重试。');
+    } catch (error) {
+      const code = error?.cause?.code || error?.code;
+      const loopback = /^(localhost|\[::1\]|127\.[\d.]+)$/.test(url.hostname);
+      const hint = code === 'ETIMEDOUT' && loopback
+        ? '（连接本机入口超时 ETIMEDOUT，若当前在网络隔离沙箱中运行，请放行本命令在沙箱外执行。）'
+        : code === 'ECONNREFUSED'
+        ? (loopback ? '（目标端口未监听或服务未启动 ECONNREFUSED，请确认已运行 npm start。）' : '（目标端口未监听或服务未启动 ECONNREFUSED。）')
+        : error?.name === 'TimeoutError' || error?.name === 'AbortError'
+        ? '（等待来宾入口响应超时。）'
+        : '';
+      throw Error((operation ? retry : '未收到有效回执，请检查来宾入口是否可达并重试。') + hint);
     }
     if (!response.ok) {
       if (response.status === 401) throw Error('邀请已失效或已撤销，请向主持人索取有效邀请。');
